@@ -1,11 +1,13 @@
---player variables
+-player variables
 
 player = {x = 98, y = 72, w = 10, h = 10, acc = 0, x_move = 0, y_move = 0, left = false, right = false, up = false ,down = false}
 particles = {}
 
--- button variables
+--SCREEN TOUCH VARIABLES
 local mouse = {x = 0, y =0 , w = 40, h = 40}
 screen_touch = false
+
+
 --BUTTON
 --game
 button = {
@@ -14,6 +16,8 @@ button = {
     up = {x = --[[550]] 550, y = 100, w = 40, h = 40} ,
     down ={x = --[[550]] 550, y = 200, w = 40, h = 40} 
 }
+
+pause_button = {x = 300,y = 0,w = 40,h = 20}
 
 -- main menu
 play_button = {x = 250,y = 100,w = 150,h = 50}
@@ -24,8 +28,15 @@ retry_menu_button = {
 retry = {x = 250,y = 100,w = 150,h = 50},
 
 --home button
-home = {x = 250,y = 100,w = 150,h = 50}
+home = {x = 250,y = 200,w = 150,h = 50}
 }
+
+--PAUSE MENU  
+pause_menu_button = {
+    continue = {x = 200,y = 100,w = 215,h = 50},
+    home = {x = 250,y = 200,w = 150,h = 50}
+}
+
 --TILE MAPS
 --LEVEL ONE
 checkpoint = {}
@@ -178,6 +189,12 @@ function game_update()
        screen_manager = 'game_over'
        app_manager = 'menu' 
     end
+    
+    if colliderect(mouse, pause_button) then
+        screen_manager = 'pause_menu'
+        app_manager = 'menu'
+        
+    end
 end
 
 
@@ -210,6 +227,8 @@ function game_draw()
     -- DOWN
     love.graphics.rectangle('line',button.down.x, button.down.y, button.down.w, button.down.h)
     
+    -- SCREEN STATE
+    --love.graphics.print(screen_manager, 0, 200)
     --mouse
     love.graphics.rectangle('line', mouse.x, mouse.y, mouse.w, mouse.h)   
 end
@@ -228,9 +247,8 @@ function level_one_update()
            end 
         end
     end
-    for col = 1, #particles do
-        
-    end
+    
+    
     if colliderect(checkpoint[1], player) and checkpoints_reached == 0 then
        checkpoints_reached = 1
           
@@ -277,6 +295,19 @@ function level_one_draw()
     	end
     end
     
+    --not so useful words and signs
+    love.graphics.setColor(1,1,1)
+    love.graphics.print('pass all the checkpoints', 160, 160)
+    
+    --pause sign
+    --love.graphics.rectangle('line', 295, 0, 40,20)
+    love.graphics.print('||', 300, 0, 0, 2,1)
+    
+    -- i guess this are signs that are supposed to direct the player 
+    love.graphics.print('>>' , 128, 70)
+    love.graphics.print('>>' , 328, 70)
+    love.graphics.print('<<' , 256, 230)
+    
     love.graphics.setColor(0,0,0,0.05)
     for x = 1, #particles do
         article = particles[x]
@@ -298,12 +329,20 @@ function level_one_draw()
     
     
 end
+
+
+
+
+-- THINGS TO DO WITH MENUS
 function menu_update()
     if screen_manager == 'game_over' then
         game_over_update()
         
     elseif screen_manager == 'main_menu' then
         main_menu_update()
+        
+    elseif screen_manager == 'pause_menu' then
+        pause_menu_update()
     end 
     
 end
@@ -314,9 +353,11 @@ function menu_draw()
        
    elseif screen_manager == 'main_menu' then
        main_menu_draw()
-        
+    elseif screen_manager == 'pause_menu' then
+        pause_menu_draw()
     end
 end
+
 
 function game_over_update()    
    if love.keyboard.isDown("space") or colliderect(retry_menu_button.retry, mouse) then
@@ -324,15 +365,23 @@ function game_over_update()
        screen_manager = 'level_one'
        timer = 100
        checkpoints_reached = 0
+       player.x, player.y = 98, 72
        for x in pairs(particles) do
           particles[x] = nil
        end
+       
+       
+   end
+   if colliderect(mouse, retry_menu_button.home) then
+       screen_manager = 'main_menu'
+       app_manager = 'menu'       
        
        
    end 
 end
 
 function game_over_draw()
+   love.graphics.setBackgroundColor(0.3,0.3,0.8)
    
    --TITLE 
    love.graphics.setColor(1,0,0)
@@ -345,7 +394,6 @@ function game_over_draw()
    love.graphics.rectangle('line', 250, 100, 150, 50)
    love.graphics.print('RETRY', 260, 102.5, 0 , 3, 3)
    
-   
    --HOME
    love.graphics.rectangle('line', 250, 200, 150, 50)
    love.graphics.print('HOME', 260, 202.5, 0 , 3, 3)
@@ -355,12 +403,12 @@ end
 function main_menu_update()
     if colliderect(mouse, play_button) then
        screen_manager = 'level_one'
-       app_manager = 'game' 
+       app_manager = 'game'
+        
     end
-    
-    
-    
+        
 end
+
 
 function main_menu_draw()
     love.graphics.setBackgroundColor(0.3,0.3,0.8)
@@ -376,6 +424,37 @@ function main_menu_draw()
 end
 
 
+function pause_menu_update()
+    if colliderect(mouse, pause_menu_button.continue) then
+    	screen_manager = 'level_one'
+        app_manager = 'game'
+        
+    end
+    
+    if colliderect(mouse, pause_menu_button.home) then
+       screen_manager = 'main_menu'  
+    end
+    
+end
+
+function pause_menu_draw()
+    love.graphics.setBackgroundColor(0,0,0.5)
+    
+    love.graphics.setColor(1,1,1)
+    
+    --TITLE
+    love.graphics.print('PAUSE MENU', 150, 0, 0 , 4,4)
+    
+    --CONTINUE
+   love.graphics.rectangle('line', 200, 100, 215, 50)
+   love.graphics.print('CONTINUE', 210, 102.5, 0 , 3, 3)
+   
+   --HOME
+   love.graphics.rectangle('line', 250, 200, 150, 50)
+   love.graphics.print('HOME', 260, 202.5, 0 , 3, 3)
+    
+    
+end
 function love.keypressed(key)
     if key == "escape" then
         love.event.quit()
