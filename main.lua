@@ -1,19 +1,37 @@
 --player variables
 
 player = {x = 98, y = 72, w = 10, h = 10, acc = 0, x_move = 0, y_move = 0, left = false, right = false, up = false ,down = false}
+particles = {}
 
-particles = {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1}
+-- button variables
+local mouse = {x = 0, y =0 , w = 40, h = 40}
+screen_touch = false
+--BUTTON
+--game
+button = {
+    left = {x = 500, y = 150, w = 40, h = 40},
+    right = {x = 600, y = 150, w = 40, h = 40},
+    up = {x = --[[550]] 550, y = 100, w = 40, h = 40} ,
+    down ={x = --[[550]] 550, y = 200, w = 40, h = 40} 
+}
+
+-- main menu
+play_button = {x = 250,y = 100,w = 150,h = 50}
+
+
+retry_menu_button = {
+-- retry
+retry = {x = 250,y = 100,w = 150,h = 50},
+
+--home button
+home = {x = 250,y = 100,w = 150,h = 50}
+}
+--TILE MAPS
+--LEVEL ONE
 checkpoint = {}
 checkpoints_reached = 0
 delay = 0
 timer = 100
-
-button = {
-    left = {x = 500, y = 150, w = 40, h = 40},
-    right = {x = 600, y = 150, w = 40, h = 40},
-    up = {x = 550, y = 100, w = 40, h = 40} ,
-    down ={x = 550, y = 200, w = 40, h = 40} 
-}
 
 map_one = {
     {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
@@ -30,8 +48,8 @@ function love.load()
     
 end
 
-screen_manager = 'level_one'
-app_manager = 'game'
+screen_manager = 'main_menu'
+app_manager = 'menu'
 
 
 function colliderect(obj1, obj2)
@@ -42,6 +60,17 @@ end
 
 
 function love.update(dt)
+    if screen_touch == true then
+        mouse_x, mouse_y = love.mouse.getPosition() 
+        
+        mouse.x = mouse_x - 20
+        mouse.y = mouse_y - 20
+        
+    else
+        mouse.x, mouse.y = -100, 0
+    end
+    
+    
     if app_manager == 'game' then
         game_update()
     
@@ -58,17 +87,35 @@ function love.draw()
     else menu_draw()    
     end    
 end
-
+del_x = 0
 
 function game_update()
     --PLAYER MOVEMENT
+    
+    for x = 1, 1 do
+        new_particle = {player.x, player.y}
+        table.insert(particles, new_particle)
+        
+    end
+    
+    
     player.x = player.x + player.x_move
     player.y = player.y + player.y_move
     
-    if love.keyboard.isDown("d") and player.x_move < 1.5 then
+    if colliderect(mouse, button.left) then
+       player.left = true 
+    else player.left = false
+    end
+    
+    if colliderect(mouse, button.right) then
+        player.right = true
+    else player.right = false
+    end
+    
+    if love.keyboard.isDown("d") and player.x_move < 1.5 or player.right == true and player.x_move < 1.5 then
     	player.x_move = player.x_move + 0.05
     
-    elseif love.keyboard.isDown("a") and player.x_move > -1.5 then
+    elseif love.keyboard.isDown("a") and player.x_move > -1.5 or player.left == true and player.x_move > -1.5 then
     	
         player.x_move = player.x_move - 0.05            
     end
@@ -78,11 +125,22 @@ function game_update()
    elseif player.x_move < 0 then
        player.x_move = player.x_move + 0.025 
     end
-        
-    if love.keyboard.isDown("w") and player.y_move > -1.5 then
+    
+    if colliderect(mouse, button.up) or love.keyboard.isDown("w") then
+        player.up = true
+    else player.up = false
+    end    
+    
+    if colliderect(mouse,button.down) or love.keyboard.isDown("s") then
+       player.down = true
+   else player.down = false  
+    end
+    
+    
+    if player.up == true and player.y_move > -1.5 then
     	player.y_move = player.y_move - 0.05
         
-    elseif love.keyboard.isDown("s") and player.y_move < 1.5 then
+    elseif player.down == true and player.y_move < 1.5 then
     	player.y_move = player.y_move + 0.05   
     end
     
@@ -150,7 +208,10 @@ function game_draw()
     love.graphics.rectangle('line',button.up.x, button.up.y, button.up.w, button.up.h)
     
     -- DOWN
-    love.graphics.rectangle('line',button.down.x, button.down.y, button.down.w, button.down.h)   
+    love.graphics.rectangle('line',button.down.x, button.down.y, button.down.w, button.down.h)
+    
+    --mouse
+    love.graphics.rectangle('line', mouse.x, mouse.y, mouse.w, mouse.h)   
 end
 
 
@@ -162,6 +223,8 @@ function level_one_update()
            if tile == 2 then
                check = {x = col * 32, y = row * 32,w = 32, h = 32 }
                 table.insert(checkpoint, check)
+                
+                
            end 
         end
     end
@@ -214,6 +277,18 @@ function level_one_draw()
     	end
     end
     
+    love.graphics.setColor(0,0,0,0.05)
+    for x = 1, #particles do
+        article = particles[x]
+        particle = {x = article[1] , y = article[2]}
+        love.graphics.rectangle('fill', particle.x, particle.y, 4,4) 
+        love.graphics.rectangle('fill', particle.x , particle.y + 8, 4,4)     
+        love.graphics.rectangle('fill', particle.x + 8, particle.y, 4,4)
+        love.graphics.rectangle('fill', particle.x + 8, particle.y + 8, 4,4)
+        
+    end
+    
+    
     --PLAYER
     love.graphics.setColor(0.8,0.8,1)
     love.graphics.rectangle('fill', player.x, player.y, player.w, player.h)
@@ -226,31 +301,96 @@ end
 function menu_update()
     if screen_manager == 'game_over' then
         game_over_update()
+        
+    elseif screen_manager == 'main_menu' then
+        main_menu_update()
     end 
     
 end
 
 function menu_draw()
     if screen_manager == 'game_over' then
-       game_over_draw() 
+       game_over_draw()
+       
+   elseif screen_manager == 'main_menu' then
+       main_menu_draw()
+        
     end
 end
 
 function game_over_update()    
-   if love.keyboard.isDown("space") then
+   if love.keyboard.isDown("space") or colliderect(retry_menu_button.retry, mouse) then
        app_manager = 'game'
-       screen_manager = 'game_ove'
+       screen_manager = 'level_one'
+       timer = 100
+       checkpoints_reached = 0
+       for x in pairs(particles) do
+          particles[x] = nil
+       end
+       
+       
    end 
 end
 
 function game_over_draw()
-    
+   
+   --TITLE 
    love.graphics.setColor(1,0,0)
-   love.graphics.print('GAME OVER', 250, 0 , 0, 2,2) 
+   love.graphics.print('GAME OVER', 200, 0 , 0, 4,4)
+   
+   --BUTTONS
+   love.graphics.setColor(1,1,1)
+   
+   --RETRY
+   love.graphics.rectangle('line', 250, 100, 150, 50)
+   love.graphics.print('RETRY', 260, 102.5, 0 , 3, 3)
+   
+   
+   --HOME
+   love.graphics.rectangle('line', 250, 200, 150, 50)
+   love.graphics.print('HOME', 260, 202.5, 0 , 3, 3)
+    
 end
+
+function main_menu_update()
+    if colliderect(mouse, play_button) then
+       screen_manager = 'level_one'
+       app_manager = 'game' 
+    end
+    
+    
+    
+end
+
+function main_menu_draw()
+    love.graphics.setBackgroundColor(0.3,0.3,0.8)
+    
+    --TITLE
+    love.graphics.print('MINI RACER', 130,0,0,5,5)
+    
+    --PLAY BUTTON
+    love.graphics.setColor(1,1,1)
+    love.graphics.rectangle('line', 250, 100, 150, 50)
+    love.graphics.print('PLAY', 280, 100,0,3,3)
+    
+end
+
 
 function love.keypressed(key)
     if key == "escape" then
         love.event.quit()
     end
+end
+
+function love.mousepressed(x,y,button)
+    if button == 1 then
+       screen_touch = true 
+    end
+end
+
+function love.mousereleased(x, y, button)
+   if button == 1 then
+       screen_touch = false
+   end 
+    
 end
