@@ -1,4 +1,4 @@
--player variables
+--player variables
 
 player = {x = 98, y = 72, w = 10, h = 10, acc = 0, x_move = 0, y_move = 0, left = false, right = false, up = false ,down = false}
 particles = {}
@@ -18,6 +18,10 @@ button = {
 }
 
 pause_button = {x = 300,y = 0,w = 40,h = 20}
+
+
+finish_line = {x = 64,y = 96,w = 32,h = 16}
+
 
 -- main menu
 play_button = {x = 250,y = 100,w = 150,h = 50}
@@ -43,6 +47,10 @@ checkpoint = {}
 checkpoints_reached = 0
 delay = 0
 timer = 100
+
+--TRNSITION SCREEN
+transition_screen = 0
+transition_inProgress = false
 
 map_one = {
     {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
@@ -96,12 +104,23 @@ function love.draw()
         game_draw()
     
     else menu_draw()    
-    end    
+    end  
+    
+    love.graphics.setColor(1,1,1,transition_screen)
+    love.graphics.rectangle('fill', 0,0, 700, 350)  
 end
 del_x = 0
 
 function game_update()
-    --PLAYER MOVEMENT
+    
+    --TRANSITION STUFF I GUESS
+    if transition_inProgress ==  true then
+       transition_screen = transition_screen + 0.05 
+    end
+    if transition_inProgress == false and transition_screen > 0 then
+       transition_screen = transition_screen - 0.05 
+    end
+    
     
     for x = 1, 1 do
         new_particle = {player.x, player.y}
@@ -109,10 +128,11 @@ function game_update()
         
     end
     
-    
+    --PLAYER MOVEMENT AND BUTTONS LOGIC
     player.x = player.x + player.x_move
     player.y = player.y + player.y_move
     
+    --LEFT AND RIGHT
     if colliderect(mouse, button.left) then
        player.left = true 
     else player.left = false
@@ -137,6 +157,8 @@ function game_update()
        player.x_move = player.x_move + 0.025 
     end
     
+    
+    --UP AND DOWN
     if colliderect(mouse, button.up) or love.keyboard.isDown("w") then
         player.up = true
     else player.up = false
@@ -190,6 +212,8 @@ function game_update()
        app_manager = 'menu' 
     end
     
+     
+    
     if colliderect(mouse, pause_button) then
         screen_manager = 'pause_menu'
         app_manager = 'menu'
@@ -230,7 +254,9 @@ function game_draw()
     -- SCREEN STATE
     --love.graphics.print(screen_manager, 0, 200)
     --mouse
-    love.graphics.rectangle('line', mouse.x, mouse.y, mouse.w, mouse.h)   
+    love.graphics.rectangle('line', mouse.x, mouse.y, mouse.w, mouse.h)
+    
+       
 end
 
 
@@ -247,6 +273,19 @@ function level_one_update()
            end 
         end
     end
+    
+    if colliderect(player, finish_line)  and checkpoints_reached == 6 then
+       transition_inProgress = true
+   end
+   
+   if transition_screen >= 0.9 then
+       screen_manager = 'win_menu'
+       app_manager = 'menu'
+       transition_screen = 0
+       transition_inProgress = false
+       checkpoints_reached = 0
+        
+   end
     
     
     if colliderect(checkpoint[1], player) and checkpoints_reached == 0 then
@@ -294,6 +333,10 @@ function level_one_draw()
             
     	end
     end
+    
+    --finishline
+    love.graphics.setColor(0.5,0.5,1)
+    love.graphics.rectangle('fill', 64, 96,32, 16)
     
     --not so useful words and signs
     love.graphics.setColor(1,1,1)
@@ -343,6 +386,9 @@ function menu_update()
         
     elseif screen_manager == 'pause_menu' then
         pause_menu_update()
+        
+    elseif screen_manager == 'win_menu' then
+        win_menu_update() 
     end 
     
 end
@@ -355,6 +401,9 @@ function menu_draw()
        main_menu_draw()
     elseif screen_manager == 'pause_menu' then
         pause_menu_draw()
+        
+    elseif screen_manager == 'win_menu' then
+        win_menu_draw()
     end
 end
 
@@ -414,6 +463,7 @@ function main_menu_draw()
     love.graphics.setBackgroundColor(0.3,0.3,0.8)
     
     --TITLE
+    love.graphics.setColor(1,1,1)
     love.graphics.print('MINI RACER', 130,0,0,5,5)
     
     --PLAY BUTTON
@@ -455,6 +505,39 @@ function pause_menu_draw()
     
     
 end
+
+function win_menu_update()
+    if transition_screen > 0 then
+    	transition_screen = transition_screen - 0.1
+    end
+    
+    
+end
+
+function win_menu_draw()
+    love.graphics.setBackgroundColor(0,0,0.5)
+    
+    --TITLE
+    love.graphics.setColor(1,1,0)
+    love.graphics.print('WIN MENU', 200,0,0, 4,4)
+    
+    --RETRY
+    love.graphics.setColor(1,1,1)
+    love.graphics.rectangle('line', 100, 150, 100,40)
+    love.graphics.print('RETRY', 110, 150, 0, 2,2)
+    
+    -- HOME
+    love.graphics.rectangle('line', 250, 150, 100,40)
+    love.graphics.print('HOME', 260, 150, 0, 2,2)
+    
+    -- NEXT
+    love.graphics.rectangle('line', 400, 150, 100,40)
+    love.graphics.print('NEXT', 410, 150, 0, 2,2)
+    
+    
+end
+
+
 function love.keypressed(key)
     if key == "escape" then
         love.event.quit()
@@ -466,6 +549,7 @@ function love.mousepressed(x,y,button)
        screen_touch = true 
     end
 end
+
 
 function love.mousereleased(x, y, button)
    if button == 1 then
