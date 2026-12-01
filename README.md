@@ -1,4 +1,4 @@
-# mini-racer
+# mini-racer-demo
 a mini racing game
 the files contains all he code for the game and such
 so far there are no plans of adding any ai players to the game its just time trials and passing all the checkpoints 
